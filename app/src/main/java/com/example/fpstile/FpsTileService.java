@@ -37,10 +37,10 @@ public class FpsTileService extends TileService {
         // Samsung: адаптивный режим, низкий минимум, выбранный потолок.
         // Через 3 с проверяем, не переписала ли прошивка минимум.
         String cmd = "settings put secure refresh_rate_mode 1 && "
-                + "settings put system min_refresh_rate 10.0 && "
+                + "settings put system min_refresh_rate 1.0 && "
                 + "settings put system peak_refresh_rate " + fps + ".0 && "
                 + "sleep 3 && "
-                + "[ \"$(settings get system min_refresh_rate)\" = 10.0 ]";
+                + "[ \"$(settings get system min_refresh_rate)\" = 1.0 ]";
         try {
             return new ProcessBuilder("su", "-c", cmd).start().waitFor() == 0;
         } catch (Exception e) {
