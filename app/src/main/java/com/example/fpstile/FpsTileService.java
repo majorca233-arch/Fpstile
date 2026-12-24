@@ -26,7 +26,7 @@ public class FpsTileService extends TileService {
                     getSharedPreferences("s", MODE_PRIVATE).edit().putInt("fps", next).apply();
                     show(next);
                 } else {
-                    Toast.makeText(this, "Нет root-доступа или команда не выполнилась",
+                    Toast.makeText(this, "Не вышло: нет root или прошивка вернула минимум",
                             Toast.LENGTH_LONG).show();
                 }
             });
@@ -34,12 +34,13 @@ public class FpsTileService extends TileService {
     }
 
     private boolean apply(int fps) {
-        String cmd = "settings put system peak_refresh_rate " + fps + ".0 && "
-                + "settings put system min_refresh_rate " + fps + ".0 && "
-                // Xiaomi / MIUI / HyperOS
-                + "settings put system user_refresh_rate " + fps + " && "
-                + "settings put secure user_refresh_rate " + fps + " && "
-                + "settings put secure miui_refresh_rate " + fps;
+        // Samsung: адаптивный режим, низкий минимум, выбранный потолок.
+        // Через 3 с проверяем, не переписала ли прошивка минимум.
+        String cmd = "settings put secure refresh_rate_mode 1 && "
+                + "settings put system min_refresh_rate 10.0 && "
+                + "settings put system peak_refresh_rate " + fps + ".0 && "
+                + "sleep 3 && "
+                + "[ \"$(settings get system min_refresh_rate)\" = 10.0 ]";
         try {
             return new ProcessBuilder("su", "-c", cmd).start().waitFor() == 0;
         } catch (Exception e) {
